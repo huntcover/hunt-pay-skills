@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "hunt-cover",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Skills for AI agents that set up Hunt Cover for a person and integrate it: account setup, payments, webhooks, Send and Withdraw with human approval, errors and retries, and read only MCP.",
   "author": {
     "name": "Hunt Financials Limited",

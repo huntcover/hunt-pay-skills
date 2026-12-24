@@ -6,7 +6,7 @@ compatibility: Needs an MCP client that supports remote Streamable HTTP, OAuth w
 metadata:
   author: Hunt Cover
   hunt-api-version: v1
-  skill-version: 0.3.0
+  skill-version: 0.3.1
 ---
 
 # Connect an AI client to Hunt with MCP

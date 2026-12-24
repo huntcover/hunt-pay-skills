@@ -6,7 +6,7 @@ compatibility: Needs network access to https://app.huntcover.com and a server si
 metadata:
   author: Hunt Cover
   hunt-api-version: v1
-  skill-version: 0.3.0
+  skill-version: 0.3.1
 ---
 
 # Send and Withdraw with Hunt Cover

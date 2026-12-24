@@ -6,7 +6,7 @@ compatibility: Needs network access to https://app.huntcover.com, a public HTTPS
 metadata:
   author: Hunt Cover
   hunt-api-version: v1
-  skill-version: 0.3.0
+  skill-version: 0.3.1
 ---
 
 # Hunt webhooks
@@ -30,10 +30,10 @@ The contract is https://www.huntcover.com/developers/openapi.yaml. It wins over 
 
 1. Read the raw request body bytes first. Never parse and reserialise before checking the signature.
 2. Header: X-Hunt-Webhook-Signature in the form t=UNIX_SECONDS,v1=HEX_HMAC_SHA256.
-3. Compute HMAC-SHA256 with the signing secret over the timestamp as ASCII text, a dot, then the exact raw body bytes.
+3. Compute HMAC-SHA256 over the timestamp as ASCII text, a dot, then the exact raw body bytes. The HMAC key is the signing_secret from the create or rotate reply, decoded from base64url to bytes. Do not use the text itself as the key.
 4. Compare in constant time. Reject a timestamp that differs from now by more than 300 seconds in either direction.
 5. During a normal secret rotation, up to two signatures can be valid for exactly 86,400 seconds. Accept the request if either eligible signature matches. An immediate rotation retires the old secret at once.
-6. Only after the check, parse JSON. The envelope has exactly these fields: id, type, schema_version (value 1), api_version (value v1), created, organisation_id, livemode and data. An event for a person key endpoint has no organisation_id. Inside data are id and type, where type is payment, refund, chargeback, send or withdraw. A person key payment.succeeded event can also carry amount_minor and currency in data. Do not act on them. Read the payment. Reject a livemode that does not match the environment you expect.
+6. Only after the check, parse JSON. The envelope has exactly these fields: id, type, schema_version (value 1), api_version (value v1), created, organisation_id, livemode and data. An event for a person key endpoint has no organisation_id. Inside data are id and type, where type is payment, refund, chargeback, send or withdraw. The webhook.test event differs: data.type is webhook_endpoint and data also has a message field. Accept it. A person key payment.succeeded event can also carry amount_minor and currency in data. Do not act on them. Read the payment. Reject a livemode that does not match the environment you expect.
 7. Save the event id durably before answering. If the id is already saved, answer success and do nothing else. The delivery id is not the deduplication identity.
 8. The payload is not the full state. Read the resource with the matching authenticated GET and act on that. Do not rely on delivery order. Duplicates and out of order delivery can happen.
 9. Answer with an HTTP 2xx status within three seconds, then do work asynchronously with effects that cannot repeat. Any other status, a redirect or a timeout counts as a failed delivery. Hunt does not follow redirects and keeps no response body.

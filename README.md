@@ -6,7 +6,7 @@ Skills that teach AI agents how to set up Hunt Cover for a person and how to int
 
 The Hunt OpenAPI contract is the source of truth: https://www.huntcover.com/developers/openapi.yaml. Developer guides are at https://www.huntcover.com/developers. The page for these skills is https://www.huntcover.com/developers/skills. If a skill and the contract disagree, the contract wins.
 
-Version 0.3.0 contains no scripts. Each skill is plain text.
+Version 0.3.1 contains no scripts. Each skill is plain text.
 
 This repository holds only what lets AI agents install and use Hunt. Nothing else is published here.
 

@@ -6,7 +6,7 @@ compatibility: Needs no tools beyond chat. Optional for the final steps. An MCP 
 metadata:
   author: Hunt Cover
   hunt-api-version: v1
-  skill-version: 0.3.0
+  skill-version: 0.3.1
 ---
 
 # Set up Hunt Cover with a person

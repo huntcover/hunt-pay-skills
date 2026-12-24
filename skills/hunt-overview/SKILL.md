@@ -6,7 +6,7 @@ compatibility: Written for the Hunt Organisation API v1 at https://app.huntcover
 metadata:
   author: Hunt Cover
   hunt-api-version: v1
-  skill-version: 0.3.0
+  skill-version: 0.3.1
 ---
 
 # Hunt Cover: where to start
