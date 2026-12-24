@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "hunt-cover": {
+      "type": "http",
+      "url": "https://app.huntcover.com/mcp"
+    }
+  }
+}

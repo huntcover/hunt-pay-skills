@@ -6,7 +6,7 @@ compatibility: Needs network access to https://app.huntcover.com, a public HTTPS
 metadata:
   author: Hunt Cover
   hunt-api-version: v1
-  skill-version: 0.1.0
+  skill-version: 0.3.0
 ---
 
 # Hunt webhooks
@@ -33,10 +33,10 @@ The contract is https://www.huntcover.com/developers/openapi.yaml. It wins over 
 3. Compute HMAC-SHA256 with the signing secret over the timestamp as ASCII text, a dot, then the exact raw body bytes.
 4. Compare in constant time. Reject a timestamp that differs from now by more than 300 seconds in either direction.
 5. During a normal secret rotation, up to two signatures can be valid for exactly 86,400 seconds. Accept the request if either eligible signature matches. An immediate rotation retires the old secret at once.
-6. Only after the check, parse JSON. The envelope has exactly these fields: id, type, schema_version (value 1), api_version (value v1), created, organisation_id, livemode and data. Inside data are id and type, where type is payment, refund, chargeback, send or withdraw. Reject a livemode that does not match the environment you expect.
+6. Only after the check, parse JSON. The envelope has exactly these fields: id, type, schema_version (value 1), api_version (value v1), created, organisation_id, livemode and data. An event for a person key endpoint has no organisation_id. Inside data are id and type, where type is payment, refund, chargeback, send or withdraw. A person key payment.succeeded event can also carry amount_minor and currency in data. Do not act on them. Read the payment. Reject a livemode that does not match the environment you expect.
 7. Save the event id durably before answering. If the id is already saved, answer success and do nothing else. The delivery id is not the deduplication identity.
-8. The payload holds only the resource id and type, not the full state. Read the resource with the matching authenticated GET and act on that. Do not rely on delivery order. Duplicates and out of order delivery can happen.
-9. Answer quickly, then do work asynchronously with effects that cannot repeat.
+8. The payload is not the full state. Read the resource with the matching authenticated GET and act on that. Do not rely on delivery order. Duplicates and out of order delivery can happen.
+9. Answer with an HTTP 2xx status within three seconds, then do work asynchronously with effects that cannot repeat. Any other status, a redirect or a timeout counts as a failed delivery. Hunt does not follow redirects and keeps no response body.
 10. A failed delivery is tried up to five times in total, with a 30 second delay between tries.
 
 ## Event types (23 can be subscribed to)
@@ -53,6 +53,8 @@ Which read to make after an event:
 - withdraw.* events: GET /v1/withdrawals/{id}
 
 ## Manage endpoints (scope webhooks:manage, Organisation keys and person keys)
+
+The endpoint url must be a public HTTPS address with no username, password or fragment. Addresses on huntcover.com and private or internal networks, including your own machine, are rejected, so a receiver under development needs a tunnel or a deployed server. A person key can subscribe to the 11 payment, refund and chargeback events only. An Organisation key can subscribe to all 23.
 
 - Create (the user runs this, not the agent): POST /v1/webhook-endpoints with an Authorization header (Bearer scheme), a new lowercase UUIDv7 Idempotency-Key header and body fields url (an HTTPS address) and event_types (a list of at most 23 of the types above). Reply 201 holds the signing_secret once, so the user stores it straight into their own secret store and the agent never sees it. At most five endpoints per Organisation and environment. The url and the environment cannot be changed later.
 - List and read: GET /v1/webhook-endpoints and GET /v1/webhook-endpoints/{id}. These never return the signing secret.

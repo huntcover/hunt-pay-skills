@@ -6,7 +6,7 @@ compatibility: Written for the Hunt Organisation API v1 at https://app.huntcover
 metadata:
   author: Hunt Cover
   hunt-api-version: v1
-  skill-version: 0.1.0
+  skill-version: 0.3.0
 ---
 
 # Hunt errors, retries and idempotency
@@ -16,8 +16,9 @@ The contract is https://www.huntcover.com/developers/openapi.yaml. Its error reg
 ## Response shape
 
 - Success: ok true, data, meta (request_id and server_time), api_version v1 and livemode.
-- Error: ok false, error (code, message, retryable and request_id), api_version v1 and livemode. Before authentication, livemode is null.
-- Every response has Cache-Control no-store and X-Request-Id. The request id is safe to share with Hunt support. Keys and full request bodies are not.
+- Error: ok false, error (code, message, retryable and request_id), api_version v1 and livemode. Before authentication, and in every error reply to a person key, livemode is null.
+- A person key that hits the request limit does not get this shape. The 429 body has error rate_limited and message at the top level, with a Retry-After header. A 503 from the request limiter is flat in the same way. Neither has request_id or X-Request-Id. Check for HTTP status 429 first, before reading error.code.
+- Responses have Cache-Control no-store and, apart from the flat replies above, X-Request-Id. The request id is safe to share with Hunt support. Keys and full request bodies are not.
 - Branch on HTTP status and error.code. Never branch on error.message.
 
 ## Idempotency
@@ -30,7 +31,7 @@ The contract is https://www.huntcover.com/developers/openapi.yaml. Its error reg
 
 ## Error codes (public registry)
 
-- invalid_request, 400: fix the fields. Use a new key only if the meaning of the command changed.
+- invalid_request, 400 or 422: fix the fields, or for 422 show the user that Hunt could not do the request as sent. Use a new key only if the meaning of the command changed. A 422 on a quote that says a price is not available needs a new quote with a new key.
 - invalid_idempotency_key, 400: use the original current lowercase UUIDv7 key. Check the system clock.
 - unauthorized, 401: the key is wrong, revoked or not for this environment. Stop. Do not try other keys.
 - access_denied, 403: the key lacks the scope, the operation is not allowed for this key kind, or access is restricted. Tell the user which scope the call needs. Do not widen scopes yourself. A person key on an Organisation only operation gets this code.
@@ -48,6 +49,7 @@ The contract is https://www.huntcover.com/developers/openapi.yaml. Its error reg
 - unsupported_media_type, 415: send uncompressed UTF-8 application/json for a non empty POST or PATCH.
 - rate_limited, 429, retryable: wait the whole seconds in Retry-After, then retry with the same key and body.
 - dependency_unavailable, 503, retryable: read the original operation first if you can, then retry with the same key.
+- A reply can carry an error.code that is not in this list. Treat it as a refusal: stop, show the user, do not retry.
 
 ## Rate limits
 

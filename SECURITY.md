@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the latest release of the skills is supported. The current version is 0.1.0.
+Only the latest release of the skills is supported. The current version is 0.3.0.
 
 ## Report a problem
 

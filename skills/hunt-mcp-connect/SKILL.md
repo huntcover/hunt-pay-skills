@@ -6,7 +6,7 @@ compatibility: Needs an MCP client that supports remote Streamable HTTP, OAuth w
 metadata:
   author: Hunt Cover
   hunt-api-version: v1
-  skill-version: 0.1.0
+  skill-version: 0.3.0
 ---
 
 # Connect an AI client to Hunt with MCP
@@ -29,7 +29,8 @@ The Hunt MCP server lets an AI client read one Hunt Organisation and environment
 - Client needs OAuth with PKCE S256. Hunt supports client metadata URLs and dynamic registration. Discovery documents are at https://app.huntcover.com/.well-known/oauth-protected-resource and https://app.huntcover.com/.well-known/oauth-authorization-server.
 - If the server is not switched on, it answers 503 temporarily_unavailable. NOT CONFIRMED whether it is switched on for a given environment. Say so if the connection fails this way.
 - Access tokens last one hour. Refresh works only while the same Hunt session, client, Organisation, environment and approved scopes remain valid. There is no offline access. Signing out, session expiry or revoking the connection stops it.
-- The user can review and revoke connections in Hunt at /me/connected-apps.
+- MCP connects one Organisation. An Individual account has no MCP connection. It uses the REST API with a person key (see hunt-account-setup).
+- The user can review and revoke connections in Hunt at https://app.huntcover.com/me/connected-apps.
 
 ## The six tools and their scopes
 
@@ -45,7 +46,7 @@ A call without its approved scope returns an error. A tool call with unknown arg
 ## Steps
 
 1. Ask which client the user has. If it cannot do remote MCP with OAuth and PKCE S256, say so and stop.
-2. Tell the user to add https://app.huntcover.com/mcp as a remote server in their client's own settings and follow the client's sign in flow.
+2. The steps for each tool are at https://www.huntcover.com/developers/agents-setup (also listed in hunt-account-setup, Step 8b). Tell the user to add https://app.huntcover.com/mcp as a remote server named hunt-cover in their client's own settings and follow the client's sign in flow. In Claude Code the command is claude mcp add --transport http hunt-cover https://app.huntcover.com/mcp, then /mcp and Authenticate. In a file that uses mcpServers, the entry is hunt-cover with type http and url https://app.huntcover.com/mcp. In Codex, add mcp_servers.hunt-cover with the same url, then run codex mcp login hunt-cover.
 3. Tell the user to choose one Organisation, choose Sandbox unless they need Live, and approve only the scopes they need.
 4. After connecting, call hunt_get_connection and report the Organisation and environment in plain words.
 5. Use the other tools to answer the user's question. Report whether data is from Sandbox or Live.

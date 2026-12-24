@@ -6,7 +6,7 @@ compatibility: Needs network access to https://app.huntcover.com and a server si
 metadata:
   author: Hunt Cover
   hunt-api-version: v1
-  skill-version: 0.1.0
+  skill-version: 0.3.0
 ---
 
 # Accept payments with Hunt Cover
@@ -35,8 +35,8 @@ The contract is https://www.huntcover.com/developers/openapi.yaml. If this skill
 
 ## Prerequisites
 
-- A Hunt account with an Organisation. Sandbox is available to the Organisation creator before account verification.
-- A Sandbox key made by the user in Hunt: Organisation, then Integrations, then Sandbox, with fresh passkey confirmation. An agent cannot create keys and must not try.
+- A Hunt account. An Organisation uses an Integration key. An Individual account uses a person key. If the user has no account yet, load hunt-account-setup. Sandbox is available to the Organisation creator before account verification.
+- A Sandbox key made by the user in Hunt: Organisation, then Integrations, then Sandbox, or for an Individual account https://app.huntcover.com/integrations?environment=test&section=keys, with fresh passkey confirmation. An agent cannot create keys and must not try.
 - The key saved by the user in the server secret store as HUNT_TEST_API_KEY.
 
 ## Steps
@@ -45,12 +45,12 @@ The contract is https://www.huntcover.com/developers/openapi.yaml. If this skill
    - amount_minor: positive integer in minor units. EUR 25.00 is 2500.
    - currency: three uppercase letters.
    - description: non empty text.
-   - hunt_account_enabled and card_enabled: optional booleans.
+   - hunt_account_enabled and card_enabled: optional booleans. Send both together or leave both out. Sending only one answers invalid_request. Leaving both out uses the account's getting paid settings.
    No other field is allowed. Scope: payment_links:write. The 201 reply holds data.payment_link_id.
-2. Create Checkout. Send POST https://app.huntcover.com/v1/checkout-sessions with body field payment_link_id set to the id from step 1, and a different saved Idempotency-Key. Scope: payment_links:write. The reply holds data.checkout_id, data.status and data.checkout_url. Show data.checkout_url to the user as text. The agent never opens it and never drives a checkout. The user passes it to the customer. The checkout status values are awaiting_payment, processing, succeeded, failed, expired and cancelled.
+2. Create Checkout. Send POST https://app.huntcover.com/v1/checkout-sessions with body field payment_link_id set to the id from step 1, and a different saved Idempotency-Key. Scope: payment_links:write. The reply holds data.checkout_id, data.status and the checkout address. With an Organisation key the address is data.checkout_url. With a person key it is data.url and there is no data.checkout_url. Show the address to the user as text. The agent never opens it and never drives a checkout. The user passes it to the customer. The checkout status values are awaiting_payment, processing, succeeded, failed, expired and cancelled.
 3. Sandbox payment. The user opens the checkout address and follows any Sandbox payment instructions Hunt shows there. If none are shown, stop. Nobody enters real card or bank details.
-4. Read the result. Use GET /v1/payments/{id} or GET /v1/payments (scope payments:read). A list accepts limit (1 to 100, default 25) and after_id; when has_more is true use next_cursor as the next after_id. The payment status values are created, submitted, provider_acknowledged, processing, evidence_pending, delayed, failed, refund_pending, refunded, succeeded and reversed. Only succeeded is success. succeeded, failed, refunded and reversed are final; every other status is still in progress. Read again after a pause that respects the rate limit headers.
-5. To find the Payment Link again, use GET /v1/payment-links/{id} or GET /v1/payment-links (scope payment_links:read). Its status values are active, paid, expired and cancelled.
+4. Read the result. Use GET /v1/payments/{id} or GET /v1/payments (scope payments:read). A list accepts limit (1 to 100, default 25) and after_id; when has_more is true use next_cursor as the next after_id. The payment status values are created, submitted, provider_acknowledged, processing, evidence_pending, delayed, failed, refund_pending, refunded, succeeded and reversed. Only succeeded is success. With an Organisation key, succeeded, failed, refunded and reversed are final; every other status is still in progress. With a person key, a payment has payment_id, amount_minor as text, currency, status and created_at, with no environment field, and status is one of seven values: created, requires_action, processing, unknown, failed_retryable, failed_terminal or succeeded. Read again after a pause that respects the rate limit headers.
+5. To find the Payment Link again, use GET /v1/payment-links/{id} or GET /v1/payment-links (scope payment_links:read). Its status values are active, paid, expired and cancelled. With a person key, a Payment Link reply also holds url.
 6. Events. For signed notifications load hunt-webhooks.
 7. Report: which Sandbox object was created, the payment status read from Hunt, and that nothing live was touched.
 
@@ -63,5 +63,4 @@ The contract is https://www.huntcover.com/developers/openapi.yaml. If this skill
 
 ## NOT CONFIRMED
 
-- Whether hunt_account_enabled and card_enabled default to true. The contract lists them as optional booleans with no default.
 - Sandbox test card or account values. Hunt shows them only in its hosted checkout.
