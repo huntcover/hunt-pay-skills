@@ -10,22 +10,24 @@ metadata:
 
 # Connect Hunt to GoHighLevel
 
-Use the native integration at https://app.huntcover.com/integrations/highlevel/connect?mode=test. Check https://www.huntcover.com/developers/gohighlevel for setup and https://www.huntcover.com/integrations#integrations-gohighlevel for product context. This is a guided setup. Neither the skills installer, the Hunt REST API nor the read-only MCP tools can authorise a location.
+Use the [setup guide](https://www.huntcover.com/developers/gohighlevel). Guide the person through consent. Never ask for a password, token, API key, card details, approval code or callback URL.
 
-## Connect one location in Test mode
+## Connect once
 
-1. Confirm the intended Hunt Organisation and HighLevel sub-account. An agency may have many locations. Ask the person to compare IDs in the apps, without posting them in chat. Individual accounts need an eligible Organisation for this integration.
-2. Check with the Owner or Admin. The person needs permission to manage the Organisation's settings, active Sandbox access and permission to authorise the target HighLevel location. Stop if any is missing. Never ask for a password, token, code, callback URL, API key, card or signing secret.
-3. Have them sign in personally and open the Organisation, Integrations, Sandbox, Connected apps, then GoHighLevel. Choose Connect an app for first setup. For an existing link check Manage connection and Your connections first. Check both modes first. Native HighLevel notifications identify the location without a reliable mode. If the same ID is already connected in another mode, stop for a managed migration. Use different approved Test and Live locations for concurrent connections. Never disconnect or restart a Connected record automatically. For a new location use Connect HighLevel or Connect another location, or the Test link above. Select the Organisation and check Test mode. Copy the Location ID from that sub-account's settings into Hunt. Do not substitute the agency ID, a contact ID or a location name.
-4. Choose Continue to HighLevel. Have the person check the account, location and requested permissions in HighLevel. They approve access themselves in the same browser session. If the location differs, cancel and restart with the correct location.
-5. On return to Hunt, check Your connections. Match Organisation, exact Location ID and Test mode. Only Connected confirms the connection. For Connection pending or Reconnecting, check the existing record. Consent expires after ten minutes. If interrupted and expired, ask a manager to restart once for the identical Organisation, location and mode after checking the original status. If it still fails, stop and contact support. For Disconnected, pause dependent work and have the manager review the original record before reauthorising. Status unavailable or a missing record requires investigation. If interrupted, check Manage connection before trying again. Never create duplicate connections to fix a delay.
-6. For another sub-account, repeat separately with its own Location ID. Keep each location and environment separate. Have the person review active workflows before choosing Disconnect. Recheck status after any change.
+For a payment test, start in Hunt’s approved Test environment under Integrations, Sandbox, Connected apps, GoHighLevel. The [production connection form](https://app.huntcover.com/integrations/highlevel/connect?mode=test) is for connection checks only. The production app cannot process Test payments.
 
-## Verify the requested outcome
+1. Confirm the Hunt Organisation, Sandbox access and the exact HighLevel sub-account. An Owner or Admin with integration permissions needs authority over that location. Copy the Location ID from its settings. Keep IDs in the apps.
+2. Check Your connections. If already Connected for this Organisation, location and Test mode, skip consent. Otherwise open Connect HighLevel in Test mode. Select the Organisation, enter the Location ID and choose Continue to HighLevel. The person reviews and approves access in the same browser.
+3. Match all three details in Your connections after returning. Only Connected confirms authorisation. For connection requests, stop here. Use Connect another location for a different sub-account.
 
-- For connection only, stop after the status check. Report the verified mode and what remains untested. If the person confirmed it, attribute the observation to them.
-- For payment setup, open Payments then Integrations in HighLevel. Check which Hunt payment options are actually offered in the intended HighLevel location and mode. A connection alone does not establish a working checkout. If Hunt is absent, stop and use https://www.huntcover.com/support. Never change the default provider automatically or invent a provider entry, callback or custom API call. Check one-time, recurring and saved-card availability separately. Confirm the trusted contact, product and transaction links in that location. A missing link requires help from Hunt. Never retry an uncertain payment through a different checkout.
-- For a saved-card test, use only a supported test flow with a linked contact and eligible card. Match the USD amount and transaction to the intended Hunt payment. For recurring payments verify the existing enrolment, linked subscription, single product, matching USD card price and quantity one. Omit custom start dates. The public API cannot create these links. If any link is unavailable, stop. A pending result needs a fresh status check.
-- For a CRM workflow, use hunt-automations. Confirm a unique payment-to-contact link in this exact location and mode before proposing any update. Never match by amount, email or timestamp. Do not promise automatic refunds, tags, messages, contact creation or unrestricted CRM access.
-- Test with synthetic data and outbound actions disabled. Try two test contacts for the same amount in reverse order. Check the result in both systems. Confirm other locations are unchanged. Verify payment separately from subscription activation and connection status. Never charge a real card to prove setup.
-- Live needs explicit written intent, verified and enabled Live access and a separate Live connection check. The person performs authorisation and any Live payment actions. Never promote Test records to Live.
+## Try a one-time USD card payment
+
+1. In HighLevel open Payments, then Integrations. If Hunt is missing or only Live is available, stop and [ask Hunt](https://www.huntcover.com/support). Leave the default provider unchanged.
+2. Open a one-time USD order with Hunt selected, a test contact and messages off. Try $10.01. Choose Continue to secure checkout. Keep HighLevel open while the person completes Hunt checkout in the new tab with approved test details. Hunt links the transaction automatically.
+3. Verify that HighLevel shows that order as paid and Hunt shows its payment as succeeded. Report what you observed in each app. If either result is pending or unavailable, check the original payment later. Never submit another charge to resolve uncertainty.
+
+This test excludes saved cards, subscriptions, automatic refunds and Live activation. For CRM actions use hunt-automations and verify a unique order-to-contact link first. Never match by amount, email or time.
+
+## Recover a connection
+
+For Connection pending or Reconnecting, finish consent within ten minutes. After expiry a manager may retry once for the same location. For Disconnected, Status unavailable or a second failure, pause and ask the manager to review. Keep Test and Live locations separate. Never choose Disconnect or switch modes automatically.

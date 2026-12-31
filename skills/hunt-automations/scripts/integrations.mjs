@@ -142,7 +142,7 @@ async function demonstrate(keyKind, filename) {
   const destination = keyKind === "organisation" ? target.location : "demo-external-crm";
   if (keyKind === "organisation") {
     const expected = { ...target, organisation: account.accountId };
-    const seen = { ...connected, organisation: account.accountId, providerEnabled:true, verifiedMapping:true };
+    const seen = { ...connected, organisation: account.accountId, providerEnabled:true };
     assert.equal(highLevel(expected, seen),"ready for an approved test");
   }
   const match = (paymentId, orderId) => ({ scope, destination, paymentId, orderId,
@@ -203,7 +203,7 @@ function highLevel(expected, seen) {
       seen.mode !== expected.mode || seen.otherModeConnected !== false) return "stop";
   if (seen.connection !== "Connected") return "check personal consent";
   if (seen.providerEnabled !== true || !seen.enabledTypes?.includes(expected.paymentType)) return "verify activation";
-  if (seen.verifiedMapping !== true) return "request mapping review";
+  if (expected.paymentType !== "one-time" || expected.currency !== "USD") return "stop";
   return "ready for an approved test";
 }
 function renewal(subscription, expectedId) {
@@ -225,14 +225,14 @@ function transfer(stage, kind, operation, expectedId, result) {
   return complete ? "confirmed" : "review";
 }
 
-const target = { organisation:id(), location:id(), mode:"test", paymentType:"one-time" };
+const target = { organisation:id(), location:id(), mode:"test", paymentType:"one-time", currency:"USD" };
 const connected = { ...target, connection:"Connected", otherModeConnected:false, providerEnabled:false,
-  enabledTypes:["one-time"], verifiedMapping:false };
+  enabledTypes:["one-time"] };
 assert.equal(highLevel(target, connected),"verify activation");
 assert.equal(highLevel(target,{...connected, otherModeConnected:true}),"stop");
 assert.equal(highLevel(target,{...connected, location:id()}),"stop");
-assert.equal(highLevel(target,{...connected, providerEnabled:true}),"request mapping review");
-assert.equal(highLevel(target,{...connected, providerEnabled:true, verifiedMapping:true}),"ready for an approved test");
+assert.equal(highLevel({...target, currency:"EUR"},{...connected, providerEnabled:true}),"stop");
+assert.equal(highLevel(target,{...connected, providerEnabled:true}),"ready for an approved test");
 assert.equal(renewal({id:"sub-1",state:"past_due"},"sub-1"),"check renewal settings");
 assert.equal(renewal({id:"sub-1",state:"active"},"sub-2"),"review");
 assert.equal(renewal({id:"sub-1",state:"active"},"sub-1"),"monitor");

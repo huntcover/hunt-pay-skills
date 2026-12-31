@@ -11,7 +11,7 @@ Use Hunt Cover with an AI assistant. Start with a question, guide a person throu
 | Can I use Hunt, and how is my money protected? | [Product guidance](skills/hunt-product-guidance/SKILL.md) | Published eligibility, payout route, fees and security controls without signing in |
 | Who handles my chargeback? | [Refunds and disputes](skills/hunt-refunds-and-disputes-read/SKILL.md) | Hunt's role, the bank's decision, seller exposure and authorised status reads |
 | Set up Dash, Shop, Buckets, Proof, Services, subscriptions or Team Pay | [App guidance](skills/hunt-product-guidance/SKILL.md) | Steps available to the user's role. The person reviews and confirms changes. |
-| Connect an agency location | [GoHighLevel](skills/hunt-gohighlevel/SKILL.md) | Guide an Organisation through Test mode and check the exact location after personal consent |
+| Connect an agency location | [GoHighLevel](skills/hunt-gohighlevel/SKILL.md) | Approve one location, then check a one-time USD card payment in both apps where Test checkout is enabled |
 | Update my ledger or CRM after payment | [Automations](skills/hunt-automations/SKILL.md) | Match verified IDs and current state. Stop for uncertain matches. |
 | Integrate my server | [REST and webhook routing](skills/hunt-overview/SKILL.md) | Sandbox writes with permission. People approve Send and Cash out in Hunt. |
 | Read an Organisation from an AI client | [MCP](skills/hunt-mcp-connect/SKILL.md) | Six read-only tools after OAuth, subject to client support and scopes |

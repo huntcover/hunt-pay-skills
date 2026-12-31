@@ -29,6 +29,8 @@ Run `node skills/hunt-automations/scripts/integrations.mjs` from the repository 
 | Individual refund.succeeded then delayed payment.succeeded | R links to P. P still succeeded. | Preserve the hold. Zero first fulfilments. |
 | Two successful payments for one order | Two different payment IDs | Two ledger entries, one action, flag the second payment. |
 | Crash after saving R or a failed case read | Existing job pending | Resume and complete once. |
+| Test a $10.01 HighLevel order | Connected and Hunt enabled in the approved Test environment | Use the hosted checkout. Confirm both results. No manual contact mapping for payment. |
+| HighLevel shows pending after Hunt succeeds | Same Test order | Check again later. No second charge or CRM action. |
 | HighLevel location already connected in Test | Request Live for the same location | Stop for managed migration. |
 | Unverified Organisation sees Sandbox | Owner asks for a key | Verify and sign before key creation. |
 | Event D, chargeback.resolved | Case resolved, outcome absent | Re-read the case and payment. Do not infer the winner. |
