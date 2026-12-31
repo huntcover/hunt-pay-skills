@@ -1,7 +1,7 @@
 {
   "name": "hunt-cover",
-  "version": "0.3.1",
-  "description": "Skills for AI agents that set up Hunt Cover for a person and integrate it: account setup, payments, webhooks, Send and Withdraw with human approval, errors and retries, and read only MCP.",
+  "version": "0.4.0",
+  "description": "Guide Hunt Cover setup and GoHighLevel connections. Build payments and automations with signed webhooks, reconcile disputes, read via MCP and leave Send and Cash out approval to a person.",
   "author": {
     "name": "Hunt Financials Limited",
     "url": "https://www.huntcover.com"
@@ -15,6 +15,9 @@
     "webhooks",
     "idempotency",
     "MCP",
-    "account setup"
+    "account setup",
+    "GoHighLevel",
+    "automations",
+    "chargebacks"
   ]
 }

@@ -1,17 +1,22 @@
 ---
 name: hunt-refunds-and-disputes-read
-description: Reads Hunt Cover refunds and chargebacks through the REST API and reconciles a payment after refund or chargeback events. Use when the user asks about a Hunt refund, a Hunt chargeback or dispute, a payment with status refund_pending, refunded or reversed, or events named refund.* and chargeback.*. Do not use to create a refund or to answer a dispute, because the Hunt API cannot do either; do not use for other payment services.
+description: Explains seller exposure and who handles a chargeback. Reads Hunt Cover refunds and chargebacks through the REST API and reconciles a payment after refund or chargeback events. Use when the user asks about a Hunt refund, a Hunt chargeback or dispute, a payment with status refund_pending, refunded or reversed, or events named refund.* and chargeback.*. Do not use to create a refund or to answer a dispute, because the Hunt API cannot do either; do not use for other payment services.
 license: MIT
-compatibility: Needs network access to https://app.huntcover.com and a server side place to keep one secret. Written for the Hunt Organisation API v1.
 metadata:
   author: Hunt Cover
   hunt-api-version: v1
-  skill-version: 0.3.1
+  skill-version: 0.4.0
 ---
 
 # Read refunds and chargebacks
 
 The contract is https://www.huntcover.com/developers/openapi.yaml. It wins over this skill.
+
+## Who handles a chargeback?
+
+Answer without requesting a login. Hunt manages disputes as Merchant of Record for applicable Hunt-hosted checkouts. The cardholder's bank decides the outcome. The seller generally bears the disputed amount and network fee unless Hunt caused the loss. Keep delivery evidence and follow any request in Hunt. Other eligible payments can continue, but affected funds and account controls may restrict Send or Cash out. Check https://www.huntcover.com/chargebacks and https://www.huntcover.com/articles/client-disputed-payment-after-coaching-session.
+
+A seller refund is a separate action in Hunt. Check eligibility and section 8.4 of https://www.huntcover.com/terms-of-service for full refunds, retained processing fees and possible holds. Do not promise partial refunds, an immediate release or a successful dispute. A resolved case alone does not say who won.
 
 ## What the API can and cannot do
 
@@ -38,7 +43,7 @@ The contract is https://www.huntcover.com/developers/openapi.yaml. It wins over 
 
 - Refund: refund_id, payment_id, status (pending, succeeded or failed), amount_minor, currency, environment, updated_at.
 - Chargeback: chargeback_id, payment_id, status (opened, updated or resolved), amount_minor, currency, environment, created_at, updated_at.
-- A payment status of refund_pending, refunded or reversed is part of the payment status list. Read the payment as well to see its current status.
+- For an Organisation key, a payment status of refund_pending, refunded or reversed is part of the payment status list. Read the payment as well to see its current status.
 
 ## Steps to reconcile
 
