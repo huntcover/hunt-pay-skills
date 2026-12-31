@@ -38,7 +38,7 @@ The Hunt MCP server lets an AI client read one Hunt Organisation and environment
 - hunt_get_balance: reads the current Organisation USD balance. Scope balance:read.
 - hunt_get_payment: reads one payment; takes payment_id (a UUID). Scope payments:read.
 - hunt_list_payments: lists payments; takes optional limit (1 to 100) and after_id (a UUID). Scope payments:read.
-- hunt_list_webhooks: reads webhook endpoint details and recent delivery status. Scope webhooks:manage.
+- hunt_list_webhooks: returns an object with a data array of webhook endpoint details and recent delivery status. Scope webhooks:manage.
 
 A call without its approved scope returns an error. A tool call with unknown arguments is refused.
 
@@ -56,7 +56,7 @@ The CLI versions identify package checks only. An installed plugin does not prov
 ## Steps
 
 1. Ask which client the user has. If it cannot do remote MCP with OAuth and PKCE S256, say so and stop.
-2. The steps for each tool are at https://www.huntcover.com/developers/agents-setup. Tell the user to add https://app.huntcover.com/mcp as a remote server named hunt-cover in their client's own settings and follow the client's sign in flow. In Claude Code the command is claude mcp add --transport http hunt-cover https://app.huntcover.com/mcp, then /mcp and Authenticate. In a file that uses mcpServers, the entry is hunt-cover with type http and url https://app.huntcover.com/mcp. In Codex, add mcp_servers.hunt-cover with the same url, then run codex mcp login hunt-cover.
+2. The steps for each tool are at https://www.huntcover.com/developers/agents-setup. Tell the user to add https://app.huntcover.com/mcp as a remote server named hunt-cover in their client's own settings and follow the client's sign in flow. If the Claude Code plugin already supplies this server, skip manual registration and authenticate in /mcp. Otherwise the Claude Code command is claude mcp add --transport http hunt-cover https://app.huntcover.com/mcp, then /mcp and Authenticate. In a file that uses mcpServers, the entry is hunt-cover with type http and url https://app.huntcover.com/mcp. In Codex, add mcp_servers.hunt-cover with the same url, then run codex mcp login hunt-cover.
 3. Tell the user to choose one Organisation, choose Sandbox unless they need Live, and approve only the scopes they need.
 4. With connection:read, call hunt_get_connection first. Confirm the approved Organisation and environment. Stop on mismatch or missing permission. Do not request broader access.
 5. Check the exact scope before the requested read. Report Sandbox or Live and distinguish installation, consent and the first successful read. On expiry ask the person to sign in again. Stop on denied access.

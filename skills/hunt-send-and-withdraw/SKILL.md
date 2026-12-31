@@ -22,6 +22,12 @@ This is the design, and nothing in this skill works around it.
 - The person signs in to Hunt and confirms there, under Hunt's normal controls. An API key cannot approve.
 - A key can create the request and read its status. Your job ends when the person has the link.
 
+## Where to test
+
+The public production host cannot prepare a Test transfer quote. Use the offline examples in hunt-automations for the approval and result stages. Stop if a supported Test flow is unavailable. Never switch to Live to prove a flow.
+
+Match x-key-variants on MoneyQuoteResult, SendCreateResult, WithdrawalCreateResult, SendReadResult and WithdrawalReadResult. Authorisation and movement reads differ for Individuals. Use the returned intent_id for an Individual. For an Organisation use send_id or withdrawal_id. Build the status read on the fixed origin. A replay response alone never proves movement. If parsing fails, keep the same command identity and reconcile it.
+
 ## Hard rules for money (read first)
 
 1. The agent never opens next_action.action_url, never fetches it, never drives a browser to it and never tries to complete the confirmation. Show the link to the user as text. They open it themselves.
@@ -113,6 +119,5 @@ For an Organisation key use send.* and withdraw.* events only as a signal to rea
 
 ## NOT CONFIRMED
 
-- Whether Sandbox Send and Withdraw can be fully approved by a Sandbox test person. The contract describes approval in Hunt under its normal controls.
 - Supported recipient countries and per request or daily amount limits. They are not in the contract.
 - Whether a person key Withdraw quote always fills recipient.name and recipient.country.

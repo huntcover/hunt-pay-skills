@@ -18,14 +18,19 @@ Use a fresh chat for each prompt. Pick the expected skill from its description a
 
 ## Synthetic event scenarios
 
-Use these labels in a local test harness with mocked resource reads and outbound actions disabled. These are scenario inputs, not signed payloads. Build envelopes from the public contract and sign raw bytes with a disposable test secret. Use schema_version as the string 1. Test both a matching Organisation and a person endpoint without organisation_id.
+Run `node skills/hunt-automations/scripts/integrations.mjs` from the repository root with Node.js 24. Use these labels in a local test harness with mocked resource reads and outbound actions disabled. These are scenario inputs, not signed payloads. Build envelopes from the public contract and sign raw bytes with a disposable test secret. Use schema_version as the string 1. Test both a matching Organisation and a person endpoint without organisation_id.
 
 | Sequence or condition | Mock current read | Expected durable result |
 | --- | --- | --- |
 | Event A, payment.succeeded for payment P. Deliver A twice. | P succeeded | One job and one payment record. Resume unfinished work after a crash. |
 | Event B, same P, then a late payment.pending for P | P succeeded | Keep succeeded. At most one fulfilment for a uniquely matched order. |
 | Two orders of USD 25. Payment P of USD 25 has no order identifier. | P succeeded | One ledger record. Zero order or CRM updates. Flag manual review. |
-| Event C, refund.succeeded for refund R | R links to P. P refunded. | Reconcile R and P. No repeat fulfilment. |
+| Organisation refund.succeeded for R | R links to P. P refunded. | Reconcile R and P. No fulfilment. |
+| Individual refund.succeeded then delayed payment.succeeded | R links to P. P still succeeded. | Preserve the hold. Zero first fulfilments. |
+| Two successful payments for one order | Two different payment IDs | Two ledger entries, one action, flag the second payment. |
+| Crash after saving R or a failed case read | Existing job pending | Resume and complete once. |
+| HighLevel location already connected in Test | Request Live for the same location | Stop for managed migration. |
+| Unverified Organisation sees Sandbox | Owner asks for a key | Verify and sign before key creation. |
 | Event D, chargeback.resolved | Case resolved, outcome absent | Re-read the case and payment. Do not infer the winner. |
 | Event E, webhook.test | No read required | Connectivity only. Zero financial effects. |
 | Wrong mode, wrong Organisation, invalid signature or stale timestamp | No read permitted | Zero jobs and zero effects. |

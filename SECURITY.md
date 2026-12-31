@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the latest release of the skills is supported. The current version is 0.3.1.
+Only the latest release of the skills is supported. Check the version in plugin.json. Review the optional offline examples before running them. They require no account access or external credentials.
 
 ## Report a problem
 

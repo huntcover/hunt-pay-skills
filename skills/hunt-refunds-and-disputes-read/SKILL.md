@@ -47,10 +47,10 @@ A seller refund is a separate action in Hunt. Check eligibility and section 8.4 
 
 ## Steps to reconcile
 
-1. On a refund or chargeback event, save the event id first. Skip it if already saved.
+1. Use the durable job created by hunt-webhooks. Save the verified event and pending job atomically if absent. Resume a pending job after interruption or a failed read. Skip only completed jobs. Hold fulfilment until the case is reconciled.
 2. Read the refund or chargeback with the matching GET, using data.id.
 3. Read the payment with GET /v1/payments/{id}, using payment_id from step 2.
-4. Update the user's own records from those two reads only. Do not rely on event order or on the event body.
+4. Update the user's own records and complete the job together. A person payment can still show succeeded after refund.succeeded. Preserve the adjustment separately and block fulfilment. A later payment read cannot release this hold. If a link is missing, keep the work pending for review. Do not rely on event order or on the event body.
 5. Tell the user what changed and whether the data is Sandbox or Live.
 
 ## Errors

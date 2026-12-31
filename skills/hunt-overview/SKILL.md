@@ -39,7 +39,7 @@ Say this plainly to the user instead of searching for a way around it.
 - It cannot approve, release or confirm a Send or Withdraw. A person does that in Hunt.
 - It cannot create a refund or answer a chargeback. It only reads them.
 - It has no public routes for Dash pages, invoices, Shop, Team Pay, subscriptions or authorising HighLevel.
-- It has no route that sets a Sandbox payment result. Hunt's hosted checkout shows any Sandbox payment instructions.
+- It has no route that sets a Sandbox payment result. Public production checkout and transfer preparation reject Test execution. Use the offline examples in hunt-automations to simulate results without credentials. A delivery test proves connectivity only.
 - It has no Hunt SDK package. Use plain HTTPS requests.
 
 ## Rules for integrations

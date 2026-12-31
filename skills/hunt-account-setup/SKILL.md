@@ -54,7 +54,7 @@ If the person is unsure, explain the two lines above and let them choose. A regi
 
 1. Tell the person to have a passport, ID card or driving licence ready. For a registered organisation, also the registration number and the business documents Hunt asks for.
 2. The person follows the steps Hunt shows: legal name, document, selfie. They do the document and selfie themselves. Verification is not instant. Hunt shows the status.
-3. Until verification is current, Hunt can limit what the account can do. Sandbox keys do not need verification for an Organisation creator. Live keys, Live money and some payment methods need it. If Hunt shows a restriction, the person follows the action Hunt names. Do not look for a way around it.
+3. Until verification is current, Hunt can limit what the account can do. New Organisation keys require current business verification and the owner’s signed Hunt business services and API agreement (v2.1), even in Sandbox. Seeing the Sandbox tab is insufficient. On agreement_required, ask the owner to check verification and sign in that Organisation’s Integrations screen. Stop until Hunt accepts the agreement. An Individual Test key is exempt from that agreement, but creating a payment link still requires verified residence and an eligible payment method for the currency. Live keys, Live money and some payment methods need it. If Hunt shows a restriction, the person follows the action Hunt names. Do not look for a way around it.
 
 ## Step 4. Set up Dash (optional)
 
@@ -92,7 +92,7 @@ To change scopes later, create a new key. A key cannot create or rotate another 
 ## Step 8. Connect MCP (Organisation only)
 
 1. Check the client supports remote Streamable HTTP, OAuth with PKCE S256 and MCP protocol version 2025-11-25. If not, say so and stop.
-2. Add a remote HTTP server named hunt-cover with the address https://app.huntcover.com/mcp. In Claude Code the command is claude mcp add --transport http hunt-cover https://app.huntcover.com/mcp, then /mcp and Authenticate. In a file that uses mcpServers, the entry is name hunt-cover, type http, url https://app.huntcover.com/mcp. In Codex, add it under mcp_servers.hunt-cover with the same url, then run codex mcp login hunt-cover.
+2. Add a remote HTTP server named hunt-cover with the address https://app.huntcover.com/mcp. If the Claude Code plugin already supplies this server, skip manual registration and authenticate in /mcp. Otherwise the Claude Code command is claude mcp add --transport http hunt-cover https://app.huntcover.com/mcp, then /mcp and Authenticate. In a file that uses mcpServers, the entry is name hunt-cover, type http, url https://app.huntcover.com/mcp. In Codex, add it under mcp_servers.hunt-cover with the same url, then run codex mcp login hunt-cover.
 3. The person signs in to Hunt, chooses one Organisation and Sandbox, and approves only the scopes from Step 6. Connections can be reviewed and removed at https://app.huntcover.com/me/connected-apps.
 4. If Hunt answers 503 temporarily_unavailable, the MCP server cannot take requests right now. Say so and try again later.
 5. After connecting with connection:read, call hunt_get_connection and tell the person which Organisation and environment you see. Stop on mismatch or denied access.
@@ -102,8 +102,8 @@ For client-specific setup, first read, session expiry and revocation, use hunt-m
 ## Step 9. Sandbox before Live
 
 - Sandbox and Live use separate keys, separate webhook endpoints and separate signing secrets. The API address is the same, the key picks the environment.
-- Test every flow in Sandbox first, including a failed payment and a repeated request.
-- Go to Live only when the person says in writing that they want Live. Then the person, not you, selects Live in Integrations, completes any identity check or agreement Hunt asks for and creates a separate Live key at https://app.huntcover.com/integrations?environment=live&section=keys. Do not run money creating calls on Live yourself. Give the person the request to run.
+- Test reads and permitted object creation in Sandbox. The public production checkout rejects Test payments and transfer quotes require the matching deployment. Use the offline examples for completion, failure and retry. Record simulated results separately.
+- Go to Live only when the person says in writing that they want Live. Then the person, not you, selects Live in Integrations, completes any identity check or agreement Hunt asks for and creates a separate Live key. For an Organisation open that Organisation, Integrations, Live, Keys. Only Individuals use https://app.huntcover.com/integrations?environment=live&section=keys. Do not run money creating calls on Live yourself. Give the person the request to run.
 - Selecting Live does not turn on a payment method. Hunt checks country, verification and eligibility.
 
 ## When something does not work

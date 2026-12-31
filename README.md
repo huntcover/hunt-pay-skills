@@ -44,7 +44,7 @@ Start with the hunt-account-setup skill. Check age, country and any state exclus
 4. Verify identity with a passport, ID card or driving licence and a selfie. A registered organisation also gives its registration number and business documents.
 5. Optional: set up Dash at https://app.huntcover.com/dash
 6. Choose how to connect. Server code uses an API key: an Individual account makes a person key at https://app.huntcover.com/integrations, an Organisation makes an Integration key in its own Integrations screen. An AI assistant that only reads an Organisation uses MCP.
-7. For REST only, create the key in Sandbox with only the scopes the job needs. Payments need payment_links:write, payment_links:read and payments:read. Add webhooks:manage only for signed events. The person copies the key once into their server environment. It never goes into the chat.
+7. New Organisation keys require current business verification and the owner’s signed Hunt business services and API agreement (v2.1), even in Sandbox. Seeing the Sandbox tab is insufficient. On agreement_required, ask the owner to check verification and sign in that Organisation’s Integrations screen. Stop until Hunt accepts the agreement. An Individual Test key is exempt from that agreement, but creating a payment link still requires verified residence and an eligible payment method for the currency. For REST only, create the key in Sandbox with only the scopes the job needs. Payments need payment_links:write, payment_links:read and payments:read. Add webhooks:manage only for signed events. The person copies the key once into their server environment. It never goes into the chat.
 8. Test in Sandbox. Use a harmless read within your scopes such as GET /v1/payment-links with payment_links:read. Stop unless livemode is false.
 9. Go to Live only when the person says so in writing. Live needs current identity verification, may ask for the Hunt business services and API agreement, and uses a separate key and a separate webhook endpoint. Pricing is on https://www.huntcover.com/pricing. Read it there, do not quote it from memory.
 
@@ -52,7 +52,7 @@ Start with the hunt-account-setup skill. Check age, country and any state exclus
 
 The endpoint is https://app.huntcover.com/mcp. It is read only and connects one Organisation. The client needs remote Streamable HTTP, OAuth with PKCE S256 and MCP protocol version 2025-11-25. No key is placed in any of these settings. The person signs in to Hunt and approves the Organisation, Sandbox or Live, and the scopes.
 
-Claude Code, then run /mcp and choose Authenticate:
+If the Claude Code plugin supplies the server, run /mcp and choose Authenticate. For manual setup without the plugin, run this command first.
 
 ```
 claude mcp add --transport http hunt-cover https://app.huntcover.com/mcp
@@ -92,9 +92,15 @@ Install Hunt Cover for me by adding the skills from https://github.com/huntcover
 
 Check the [current client guide](https://www.huntcover.com/developers/agents-setup). Verify the approved Organisation and mode with hunt_get_connection and connection:read. Record successful reads separately from installation. When finished, review and remove access in [Connected apps](https://app.huntcover.com/me/connected-apps). An Individual can use guided app steps or authorised REST with a person key.
 
+## Run the examples offline
+
+With Node.js 24, run `node skills/hunt-automations/scripts/integrations.mjs` from the repository root. No package install, API access or provider credentials are needed. [Open the runnable examples](skills/hunt-automations/scripts/integrations.mjs) to follow checkout, ledger updates, CRM and membership decisions, disputes, failed payments, renewals, HighLevel checks and human transfer approval. All outcomes are simulated. No customer receives a message or payment.
+
+The public production host rejects Test checkout execution and Test transfer preparation. A successful Sandbox read, created object or webhook.test does not prove a completed payment. Check a provider outcome separately in an approved Test environment. Never promote Test records to Live.
+
 ## Release notes
 
-Version 0.4.0 targets Hunt API v1. The previous public skills revision was [cf1b98c](https://github.com/huntcover/hunt-pay-skills/commit/cf1b98cdc14bea3fea04330c719c3f2589f241f1). The eleven skills are plain text. The 31 December 2026 package check compared all eleven installed files in both listed CLI versions with the local release candidate. This update adds product guidance, automations and a guided HighLevel connection. It also distinguishes key types, payment confirmation and availability, adds payout checks, and tightens retries, webhook processing and consent checks.
+Version 0.4.0 targets Hunt API v1. The previous public skills revision was [cf1b98c](https://github.com/huntcover/hunt-pay-skills/commit/cf1b98cdc14bea3fea04330c719c3f2589f241f1). The eleven skills are Markdown with optional offline examples. The package checks cover the eleven skills. Review the examples before running them with Node.js 24. This update adds product guidance, automations and a guided HighLevel connection. It also distinguishes key types, payment confirmation and availability, adds payout checks, and tightens retries, webhook processing and consent checks.
 
 Run the [evaluation prompts and synthetic scenarios](EVALUATIONS.md) before enabling any workflow. These checks do not prove a real location is connected or a particular client has authenticated.
 
@@ -112,25 +118,26 @@ Install the skills from this repository only. Do not use a copy from anywhere el
 Claude Code, in your terminal:
 
 ```
-claude plugin marketplace add huntcover/hunt-pay-skills
+claude plugin marketplace add huntcover/hunt-pay-skills &&
 claude plugin install hunt-cover@hunt-cover-plugins
 ```
 
 Codex, in your terminal:
 
 ```
-codex plugin marketplace add huntcover/hunt-pay-skills
+codex plugin marketplace add huntcover/hunt-pay-skills &&
+codex plugin add hunt-cover@hunt-cover-plugins
 ```
 
-Restart the app, open the Plugins Directory, choose hunt-cover-plugins and install hunt-cover.
+If your CLI lacks plugin add, restart the app after adding the marketplace and install hunt-cover from hunt-cover-plugins in the Plugins Directory.
 
 As a fallback, copy the skills folder of this repository into .agents/skills in your project.
 
 Cursor, from the root folder of your project:
 
 ```
-git clone https://github.com/huntcover/hunt-pay-skills.git
-mkdir -p .cursor/skills
+git clone https://github.com/huntcover/hunt-pay-skills.git &&
+mkdir -p .cursor/skills &&
 cp -R hunt-pay-skills/skills/. .cursor/skills/
 ```
 
