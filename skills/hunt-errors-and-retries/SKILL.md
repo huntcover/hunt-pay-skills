@@ -2,11 +2,10 @@
 name: hunt-errors-and-retries
 description: Explains how to read Hunt Cover API errors, retry safely, respect rate limits and recover from unknown outcomes with idempotency keys. Use when a Hunt API call returns an error, times out, returns 409, 429 or 503, when the user asks how to retry a Hunt request, or when writing retry code for the Hunt API. Do not use for errors from other services.
 license: MIT
-compatibility: Written for the Hunt Organisation API v1 at https://app.huntcover.com.
 metadata:
   author: Hunt Cover
   hunt-api-version: v1
-  skill-version: 0.3.1
+  skill-version: 0.4.0
 ---
 
 # Hunt errors, retries and idempotency
@@ -26,7 +25,7 @@ The contract is https://www.huntcover.com/developers/openapi.yaml. Its error reg
 - Every POST and PATCH needs an Idempotency-Key header: a lowercase UUIDv7. The one exception is DELETE of a webhook endpoint, which takes none.
 - Generate the key, save it with the exact request body, then send. Never generate a key after you sent.
 - A key lives 72 hours from the time inside it and may be at most five minutes ahead of Hunt's clock. A valid request returns Idempotency-Key-Expires-At.
-- After a timeout or an unknown outcome, send the same key and the same body. Never make a replacement money request because a reply is missing.
+- After a timeout or an unknown outcome, reconcile first. Retry only with the original unexpired key and exact body in the same account, mode and credential namespace. Rotation preserves the key family. A separately created API key can start a different namespace. Never switch credentials to retry. Never make a replacement money request because a reply is missing.
 - Retry the same key at most 3 times in a row. This cap is this skill's rule, not an API limit. After that, read the resource and show the user the X-Request-Id.
 
 ## Error codes (public registry)
@@ -39,11 +38,11 @@ The contract is https://www.huntcover.com/developers/openapi.yaml. Its error reg
 - not_found, 404: check the id and that you are in the right environment.
 - request_timeout, 408: send the unchanged command with the same key once the body is complete.
 - idempotency_key_expired, 409: read the original resource or give the user the request id. Do not make a replacement automatically.
-- idempotency_conflict, 409: the key was used with a different body. Stop. Show the user both bodies. Do not send a third variant.
+- idempotency_conflict, 409: the key was used with a different body. Stop. Compare privately and show only the names of non-sensitive fields that changed. Do not send a third variant.
 - idempotency_in_progress, 409: read the original resource before doing anything else.
 - conflict, 409: read the current resource, then decide.
 - attempt_pending, 409: a webhook attempt already exists. Wait.
-- secret_already_revealed, 409: rotate the webhook signing secret.
+- secret_already_revealed, 409: the user rotates the webhook signing secret privately.
 - event_unavailable, 410: read the resource the event pointed at.
 - request_too_large, 413: body is over 65,536 bytes.
 - unsupported_media_type, 415: send uncompressed UTF-8 application/json for a non empty POST or PATCH.
@@ -72,4 +71,4 @@ A failure is never a reason to create a second money request. Read the first one
 1. Note the HTTP status, error.code and X-Request-Id. Never print the key.
 2. Look the code up above and do exactly what it says.
 3. If the outcome is unknown, read the resource before any retry.
-4. Stop after 3 tries and report the request id to the user.
+4. Stop after 3 retries or at expiry, whichever comes first. If a resource cannot be identified, do not guess from totals. For unresolved outcomes refer the user to https://www.huntcover.com/support with mode, time, operation, status and request ID if present. Exclude credentials, signatures, full bodies and bank data.

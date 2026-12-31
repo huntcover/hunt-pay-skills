@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "hunt-cover",
-  "version": "0.3.1",
-  "description": "Skills for AI agents that set up Hunt Cover for a person and integrate it: account setup, payments, webhooks, Send and Withdraw with human approval, errors and retries, and read only MCP.",
+  "version": "0.4.0",
+  "description": "Guide Hunt Cover setup and GoHighLevel connections. Build payments and automations with signed webhooks, reconcile disputes, read via MCP and leave Send and Cash out approval to a person.",
   "author": {
     "name": "Hunt Financials Limited",
     "url": "https://www.huntcover.com"
@@ -16,14 +16,17 @@
     "webhooks",
     "idempotency",
     "MCP",
-    "account setup"
+    "account setup",
+    "GoHighLevel",
+    "automations",
+    "chargebacks"
   ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Hunt Cover Agent Skills",
-        "shortDescription": "Set up Hunt Cover and integrate payments, webhooks and Send",
-        "longDescription": "Skills that guide an AI agent through setting up Hunt Cover with a person (account, Individual or Organisation, verification, Dash, keys or MCP, Sandbox before Live) and through the Hunt Cover REST API in Sandbox: Payment Links and Checkout, signed webhooks, safe retries, and Send and Withdraw requests that a person approves in Hunt. The skills never ask an agent to hold a key and never approve money movement.",
+        "shortDescription": "Guide Hunt Cover payments, automations and GoHighLevel",
+        "longDescription": "Guide Hunt Cover setup and GoHighLevel connections. Build payments and automations with signed webhooks, reconcile disputes, read via MCP and leave Send and Cash out approval to a person. Start with product guidance or Sandbox. A person signs in, verifies identity and grants access.",
         "developerName": "Hunt Financials Limited",
         "category": "Developer Tools",
         "capabilities": [
@@ -31,13 +34,16 @@
           "Guide REST API integration for payments",
           "Guide webhook verification",
           "Guide Send and Withdraw with human approval",
-          "Guide safe retries and error handling"
+          "Guide safe retries and error handling",
+          "Guide a HighLevel location connection in Test mode",
+          "Design idempotent payment automations",
+          "Explain chargebacks and fund security"
         ],
         "websiteURL": "https://www.huntcover.com/developers/skills",
         "privacyPolicyURL": "https://www.huntcover.com/privacy-policy",
         "termsOfServiceURL": "https://www.huntcover.com/terms-of-service",
         "defaultPrompt": [
-          "Help me set up Hunt Cover from scratch.",
+          "Guide me through connecting Hunt Cover to my GoHighLevel location in Test mode.",
           "Add Hunt Cover Payment Links and Checkout to my server in Sandbox.",
           "Build a Hunt Cover webhook receiver that verifies signatures."
         ],

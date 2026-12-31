@@ -11,8 +11,8 @@
     {
       "name": "hunt-cover",
       "source": "./",
-      "description": "Skills for AI agents that set up Hunt Cover for a person and integrate it: account setup, payments, webhooks, Send and Withdraw with human approval, errors and retries, and read only MCP.",
-      "version": "0.3.1",
+      "description": "Guide Hunt Cover setup and GoHighLevel connections. Build payments and automations with signed webhooks, reconcile disputes, read via MCP and leave Send and Cash out approval to a person.",
+      "version": "0.4.0",
       "homepage": "https://www.huntcover.com/developers/skills",
       "repository": "https://github.com/huntcover/hunt-pay-skills",
       "license": "MIT"

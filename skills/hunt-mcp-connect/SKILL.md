@@ -2,11 +2,10 @@
 name: hunt-mcp-connect
 description: Explains how to connect an AI client to the Hunt Cover MCP server, which has six read only tools for the connection, integration status, balance, payments and webhook metadata, and how consent and revocation work. Use when the user wants an AI assistant to inspect their Hunt account, mentions the Hunt MCP server or its tool names, or asks whether MCP can move money. Do not use to send, approve or cancel money (MCP cannot), to create keys, or to build a payment integration (use hunt-accept-payments).
 license: MIT
-compatibility: Needs an MCP client that supports remote Streamable HTTP, OAuth with PKCE S256 and MCP protocol version 2025-11-25.
 metadata:
   author: Hunt Cover
   hunt-api-version: v1
-  skill-version: 0.3.1
+  skill-version: 0.4.0
 ---
 
 # Connect an AI client to Hunt with MCP
@@ -39,17 +38,29 @@ The Hunt MCP server lets an AI client read one Hunt Organisation and environment
 - hunt_get_balance: reads the current Organisation USD balance. Scope balance:read.
 - hunt_get_payment: reads one payment; takes payment_id (a UUID). Scope payments:read.
 - hunt_list_payments: lists payments; takes optional limit (1 to 100) and after_id (a UUID). Scope payments:read.
-- hunt_list_webhooks: reads webhook endpoint details and recent delivery status. Scope webhooks:manage.
+- hunt_list_webhooks: returns an object with a data array of webhook endpoint details and recent delivery status. Scope webhooks:manage.
 
 A call without its approved scope returns an error. A tool call with unknown arguments is refused.
+
+## Client support and evidence
+
+| Client | Skill installation | MCP evidence needed |
+| --- | --- | --- |
+| Codex CLI 0.159.3 | Local marketplace and plugin | OAuth and a scoped read in this session |
+| Claude Code 2.1.278 | Local marketplace and plugin | Authenticate, then verify the Organisation and mode |
+| Cursor or another editor | Check folder support separately | Confirm remote transport and OAuth first |
+| ChatGPT, Claude, Perplexity, Grok, Kimi or DeepSeek chat | Check the actual client, plan and workspace | Search access alone proves neither skill loading nor MCP connectivity |
+
+The CLI versions identify package checks only. An installed plugin does not prove a successful OAuth grant, tool call or revocation. For an unsupported client or Individual account offer app guidance or server-side REST.
 
 ## Steps
 
 1. Ask which client the user has. If it cannot do remote MCP with OAuth and PKCE S256, say so and stop.
-2. The steps for each tool are at https://www.huntcover.com/developers/agents-setup (also listed in hunt-account-setup, Step 8b). Tell the user to add https://app.huntcover.com/mcp as a remote server named hunt-cover in their client's own settings and follow the client's sign in flow. In Claude Code the command is claude mcp add --transport http hunt-cover https://app.huntcover.com/mcp, then /mcp and Authenticate. In a file that uses mcpServers, the entry is hunt-cover with type http and url https://app.huntcover.com/mcp. In Codex, add mcp_servers.hunt-cover with the same url, then run codex mcp login hunt-cover.
+2. The steps for each tool are at https://www.huntcover.com/developers/agents-setup. Tell the user to add https://app.huntcover.com/mcp as a remote server named hunt-cover in their client's own settings and follow the client's sign in flow. If the Claude Code plugin already supplies this server, skip manual registration and authenticate in /mcp. Otherwise the Claude Code command is claude mcp add --transport http hunt-cover https://app.huntcover.com/mcp, then /mcp and Authenticate. In a file that uses mcpServers, the entry is hunt-cover with type http and url https://app.huntcover.com/mcp. In Codex, add mcp_servers.hunt-cover with the same url, then run codex mcp login hunt-cover.
 3. Tell the user to choose one Organisation, choose Sandbox unless they need Live, and approve only the scopes they need.
-4. After connecting, call hunt_get_connection and report the Organisation and environment in plain words.
-5. Use the other tools to answer the user's question. Report whether data is from Sandbox or Live.
+4. With connection:read, call hunt_get_connection first. Confirm the approved Organisation and environment. Stop on mismatch or missing permission. Do not request broader access.
+5. Check the exact scope before the requested read. Report Sandbox or Live and distinguish installation, consent and the first successful read. On expiry ask the person to sign in again. Stop on denied access.
+6. To disconnect, have the person revoke the connection in Connected apps and remove the client entry. Check that the grant is gone. Never ask them to share a token.
 
 ## What MCP cannot do
 

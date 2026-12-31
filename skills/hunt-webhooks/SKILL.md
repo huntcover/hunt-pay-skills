@@ -2,11 +2,10 @@
 name: hunt-webhooks
 description: Builds and tests a receiver for signed Hunt Cover webhook events and manages Hunt webhook endpoints through the REST API. Use when the user wants Hunt to notify their server about payments, refunds, chargebacks, Send or Withdraw, mentions X-Hunt-Webhook-Signature, webhook signing secrets, event ids, replays or webhook deliveries. Do not use for polling only integrations (read the resource instead), for events outside the 23 public types, or for other services' webhooks.
 license: MIT
-compatibility: Needs network access to https://app.huntcover.com, a public HTTPS URL on the user's server, and a server side place to keep one secret. Written for the Hunt Organisation API v1.
 metadata:
   author: Hunt Cover
   hunt-api-version: v1
-  skill-version: 0.3.1
+  skill-version: 0.4.0
 ---
 
 # Hunt webhooks
@@ -33,11 +32,17 @@ The contract is https://www.huntcover.com/developers/openapi.yaml. It wins over 
 3. Compute HMAC-SHA256 over the timestamp as ASCII text, a dot, then the exact raw body bytes. The HMAC key is the signing_secret from the create or rotate reply, decoded from base64url to bytes. Do not use the text itself as the key.
 4. Compare in constant time. Reject a timestamp that differs from now by more than 300 seconds in either direction.
 5. During a normal secret rotation, up to two signatures can be valid for exactly 86,400 seconds. Accept the request if either eligible signature matches. An immediate rotation retires the old secret at once.
-6. Only after the check, parse JSON. The envelope has exactly these fields: id, type, schema_version (value 1), api_version (value v1), created, organisation_id, livemode and data. An event for a person key endpoint has no organisation_id. Inside data are id and type, where type is payment, refund, chargeback, send or withdraw. The webhook.test event differs: data.type is webhook_endpoint and data also has a message field. Accept it. A person key payment.succeeded event can also carry amount_minor and currency in data. Do not act on them. Read the payment. Reject a livemode that does not match the environment you expect.
-7. Save the event id durably before answering. If the id is already saved, answer success and do nothing else. The delivery id is not the deduplication identity.
+6. Only after the check, parse JSON. The envelope has exactly these fields: id, type, schema_version (string 1), api_version (value v1), created, organisation_id, livemode and data. An event for a person key endpoint has no organisation_id. Inside data are id and type, where type is payment, refund, chargeback, send or withdraw. The webhook.test event differs: data.type is webhook_endpoint and data also has a message field. Accept it. A person key payment.succeeded event can also carry amount_minor and currency in data. Do not act on them. Read the payment. Reject a livemode that does not match the environment you expect.
+7. Verify the Organisation ID against the endpoint or use the person endpoint's bound account. For webhook.test, record connectivity only and return success. For supported events, save the event id and pending job together durably before answering. Scope receipts to account and mode. For an identical redelivery, answer success and let the existing job finish. If the same ID has a different payload digest, reject it and investigate. The delivery id is not the deduplication identity.
 8. The payload is not the full state. Read the resource with the matching authenticated GET and act on that. Do not rely on delivery order. Duplicates and out of order delivery can happen.
 9. Answer with an HTTP 2xx status within three seconds, then do work asynchronously with effects that cannot repeat. Any other status, a redirect or a timeout counts as a failed delivery. Hunt does not follow redirects and keeps no response body.
 10. A failed delivery is tried up to five times in total, with a 30 second delay between tries.
+
+## Replay and recovery checks
+
+- Keep a durable key for each business effect independently of event ID. Two event IDs can request one update. Follow hunt-automations for safe processing and reconciliation.
+- Replay the same signed event within the valid time window. Expect one job. Simulate a worker restart after storage and verify the pending job can resume.
+- Deliver payment.pending after payment.succeeded. Re-read the payment and preserve the current result. For a person event omit organisation_id. Test a mismatched livemode and an invalid signature. Neither may start a job.
 
 ## Event types (23 can be subscribed to)
 

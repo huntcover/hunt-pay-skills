@@ -2,11 +2,10 @@
 name: hunt-account-setup
 description: Guides an AI assistant through helping a person set up Hunt Cover from the start. It covers creating an account, choosing Individual or Registered organisation, identity verification, setting up Dash, choosing between REST API keys and the read only MCP connection with the fewest scopes, and testing in Sandbox before Live. Use when the user says they are new to Hunt, asks how to get started, set up, sign up, verify, connect an AI assistant, create an API key or go live. Do not use to build payment code (use hunt-accept-payments), to move money (use hunt-send-and-withdraw) or to sign in, verify or approve anything for the person.
 license: MIT
-compatibility: Needs no tools beyond chat. Optional for the final steps. An MCP client that supports remote Streamable HTTP, OAuth with PKCE S256 and MCP protocol version 2025-11-25.
 metadata:
   author: Hunt Cover
   hunt-api-version: v1
-  skill-version: 0.3.1
+  skill-version: 0.4.0
 ---
 
 # Set up Hunt Cover with a person
@@ -27,11 +26,14 @@ Sources: https://www.huntcover.com/developers and the contract at https://www.hu
 
 ## Before you start
 
-Ask these in one message and wait for the answers.
+Ask only for missing facts that affect eligibility or the requested setup. Do not collect a birth date or bank details.
 
-1. Which country will the account be verified in? Check it against https://www.huntcover.com/supported-countries. If it is not listed, say so and stop. Do not suggest a workaround.
-2. Is this for you as a person, or for a registered business, team or charity?
-3. Do you want to take payments from your own website or app, let an AI assistant read your Hunt account, set up a Dash page, or only use Hunt in the browser?
+1. Check the age rule at https://www.huntcover.com/terms-of-service. Account holders and Dash supporters must be at least 18.
+2. Check residence, verification country and Individual or registered Organisation at https://www.huntcover.com/supported-countries. For the US, ask the state before recommending Hunt. New York and Texas are excluded. Stop for an unsupported or unconfirmed region.
+3. Identify the intended payment surface, payer method and currency. Check whether each is offered for that account.
+4. For receiving money, confirm the destination bank country, ownership and desired Cash out currency against the country detail. Country support alone cannot establish a usable payout. For example, a Ghanaian organisation with only a local cedi account cannot use that route. Check https://www.huntcover.com/supported-countries/ghana. If the route is unclear or unavailable, explain the limitation before signup and refer unresolved cases to https://www.huntcover.com/support.
+5. Recheck account-specific exceptions on the country page. For Kenyan Organisations, Cash out is only to M-Pesa in Kenyan shillings. For Nigerian Organisations it is only in naira to a Nigerian bank account. Do not offer those Organisations the other currencies listed for Individuals. For a Canadian local bank receipt, select USD and expect CAD at the bank. Verify the exchange terms first. Eligible US accounts can cash out USD to their own US bank account for free, usually in a few minutes to one day and sometimes two days. Sending to someone else has a separate quote.
+6. For product questions only, use hunt-product-guidance and stop. For a HighLevel location use hunt-gohighlevel. For a new account proceed only when the intended use fits.
 
 ## Step 1. Create the account
 
@@ -52,7 +54,7 @@ If the person is unsure, explain the two lines above and let them choose. A regi
 
 1. Tell the person to have a passport, ID card or driving licence ready. For a registered organisation, also the registration number and the business documents Hunt asks for.
 2. The person follows the steps Hunt shows: legal name, document, selfie. They do the document and selfie themselves. Verification is not instant. Hunt shows the status.
-3. Until verification is current, Hunt can limit what the account can do. Sandbox keys do not need verification for an Organisation creator. Live keys, Live money and some payment methods need it. If Hunt shows a restriction, the person follows the action Hunt names. Do not look for a way around it.
+3. Until verification is current, Hunt can limit what the account can do. New Organisation keys require current business verification and the owner’s signed Hunt business services and API agreement (v2.1), even in Sandbox. Seeing the Sandbox tab is insufficient. On agreement_required, ask the owner to check verification and sign in that Organisation’s Integrations screen. Stop until Hunt accepts the agreement. An Individual Test key is exempt from that agreement, but creating a payment link still requires verified residence and an eligible payment method for the currency. Live keys, Live money and some payment methods need it. If Hunt shows a restriction, the person follows the action Hunt names. Do not look for a way around it.
 
 ## Step 4. Set up Dash (optional)
 
@@ -64,7 +66,7 @@ Dash is the page where supporters or customers pay a person or organisation. Sen
 - Read only MCP. For an AI assistant that reads one Organisation: connection details, integration status, balance, payments, webhook status. It cannot move money or reveal keys. An Individual account cannot use MCP. Skill: hunt-mcp-connect.
 - Neither. Dash and the Hunt app need no key and no connection.
 
-Choose the least that does the job. If the person only wants to look at their account, use MCP, not a key.
+Choose the least that does the job. For a read-only Organisation question, offer MCP if supported. For an Individual, offer the app or a scoped server-side read.
 
 ## Step 6. Choose the fewest scopes
 
@@ -74,8 +76,8 @@ A scope is a named permission on a key or an MCP connection. Pick from this list
 - Also get signed events: add webhooks:manage.
 - Read refunds and chargebacks: payments:read already covers them.
 - Read the Organisation balance (Organisation key only): balance:read.
-- Send to a saved recipient: send:quote, send:write, send:read, recipients:read, recipients:write. A person still approves every Send in Hunt.
-- Cash out (Withdraw): withdraw:quote, withdraw:write, withdraw:read. A person still approves in Hunt.
+- Send to a saved recipient: send:quote, send:write, send:read, recipients:read. Add recipients:write only to create a recipient. A person still approves every Send in Hunt.
+- Cash out (Withdraw): withdraw:quote, withdraw:write, withdraw:read. For Organisation destinations add withdraw_destinations:read to list or withdraw_destinations:write to create. A person still approves in Hunt.
 - MCP connection scopes: connection:read, organisation.integrations.read, balance:read, payments:read, webhooks:manage. Approve only the ones the questions need.
 
 To change scopes later, create a new key. A key cannot create or rotate another key.
@@ -84,44 +86,24 @@ To change scopes later, create a new key. A key cannot create or rotate another 
 
 1. Individual: https://app.huntcover.com/integrations?environment=test&section=keys. Organisation: Organisation, Integrations, keep Sandbox selected, Keys.
 2. The person names the key, ticks only the scopes from Step 6, confirms with their passkey and copies the key once into their server secret store or environment variable HUNT_TEST_API_KEY. You never see it.
-3. Ask them to say done. Then make one harmless read, such as GET /v1/payment-links, and check that livemode is false. Stop if it is true.
+3. Ask them to say done. Use a harmless read within the chosen scopes, such as GET /v1/payment-links with payment_links:read or the flow-specific preflight in hunt-send-and-withdraw. Stop unless livemode is false. Never widen scopes to bypass this check.
 4. Continue with hunt-accept-payments for code, hunt-webhooks for events.
 
 ## Step 8. Connect MCP (Organisation only)
 
 1. Check the client supports remote Streamable HTTP, OAuth with PKCE S256 and MCP protocol version 2025-11-25. If not, say so and stop.
-2. Add a remote HTTP server named hunt-cover with the address https://app.huntcover.com/mcp. In Claude Code the command is claude mcp add --transport http hunt-cover https://app.huntcover.com/mcp, then /mcp and Authenticate. In a file that uses mcpServers, the entry is name hunt-cover, type http, url https://app.huntcover.com/mcp. In Codex, add it under mcp_servers.hunt-cover with the same url, then run codex mcp login hunt-cover.
+2. Add a remote HTTP server named hunt-cover with the address https://app.huntcover.com/mcp. If the Claude Code plugin already supplies this server, skip manual registration and authenticate in /mcp. Otherwise the Claude Code command is claude mcp add --transport http hunt-cover https://app.huntcover.com/mcp, then /mcp and Authenticate. In a file that uses mcpServers, the entry is name hunt-cover, type http, url https://app.huntcover.com/mcp. In Codex, add it under mcp_servers.hunt-cover with the same url, then run codex mcp login hunt-cover.
 3. The person signs in to Hunt, chooses one Organisation and Sandbox, and approves only the scopes from Step 6. Connections can be reviewed and removed at https://app.huntcover.com/me/connected-apps.
 4. If Hunt answers 503 temporarily_unavailable, the MCP server cannot take requests right now. Say so and try again later.
-5. After connecting, call hunt_get_connection and tell the person which Organisation and environment you see.
+5. After connecting with connection:read, call hunt_get_connection and tell the person which Organisation and environment you see. Stop on mismatch or denied access.
 
-## Step 8b. Connect from the person's own tool
-
-Ask which tool the person uses. The current steps for every tool are at https://www.huntcover.com/developers/agents-setup. Read that page before you give steps, because tools change their settings. What follows is the short form. Every entry connects to https://app.huntcover.com/mcp and the person signs in to Hunt in their browser. Add a key to none of them.
-
-- Claude Code: claude mcp add --transport http hunt-cover https://app.huntcover.com/mcp, then /mcp and Authenticate.
-- Claude Desktop and claude.ai: Customize, Connectors, + Add, Add custom connector, then the address. Skills go in under Customize, Skills, Upload a skill, as a ZIP of one skill folder.
-- Codex: add mcp_servers.hunt-cover with the url to ~/.codex/config.toml, then codex mcp login hunt-cover.
-- ChatGPT on the web: chatgpt.com/plugins, plus, Add custom MCP server, OAuth, Create as a plugin.
-- Cursor: .cursor/mcp.json with mcpServers, hunt-cover and the url. Skills go in .cursor/skills.
-- Lovable: Connectors, Add custom, MCP server, then the address with OAuth. It works in the project chat only, not in the published app.
-- Base44: Account settings, Builder, MCP Connections, Add custom MCP. Needs a Builder plan or higher. Its transport is not documented, so tell the person if it fails.
-- GitHub Copilot in VS Code: MCP: Add Server, HTTP. In .vscode/mcp.json the top level key is servers, not mcpServers.
-- Gemini CLI: gemini mcp add --transport http hunt-cover https://app.huntcover.com/mcp, then /mcp auth hunt-cover.
-- Replit Agent: Settings, Integrations, Your integrations, Add custom, Add personal MCP server.
-- Bolt: plus in the chat box, Connectors, Manage connectors, Custom MCP server, transport HTTP, MCP OAuth.
-- v0: plus menu, MCPs, custom server, OAuth.
-- Cline: type streamableHttp. Zed: context_servers with a url and no Authorization header. Goose: Remote Extension (Streamable HTTP). Open WebUI 0.6.31 or later: External Tool Servers, MCP (Streamable HTTP), OAuth 2.1. LM Studio 0.3.17 or later: Edit mcp.json.
-- Windsurf, Continue and Ollama: the current format or the sign in cannot be confirmed from their own documentation. Ollama has no MCP client in its documentation, so the person uses a client that has one. Say so and use the API key route in Step 7 instead.
-- Any tool that cannot connect to a remote MCP server with OAuth, and every Individual account: the API key route in Step 7 with only the scopes from Step 6.
-
-Skills: tools that read .agents/skills (Codex, Cursor, GitHub Copilot, Gemini CLI) can use the Hunt skills copied there. If the tool is not on this list, say that you cannot confirm where it reads skills. Do not guess a folder.
+For client-specific setup, first read, session expiry and revocation, use hunt-mcp-connect and https://www.huntcover.com/developers/agents-setup. Confirm the user's client supports the requested feature before offering it.
 
 ## Step 9. Sandbox before Live
 
 - Sandbox and Live use separate keys, separate webhook endpoints and separate signing secrets. The API address is the same, the key picks the environment.
-- Test every flow in Sandbox first, including a failed payment and a repeated request.
-- Go to Live only when the person says in writing that they want Live. Then the person, not you, selects Live in Integrations, completes any identity check or agreement Hunt asks for and creates a separate Live key at https://app.huntcover.com/integrations?environment=live&section=keys. Do not run money creating calls on Live yourself. Give the person the request to run.
+- Test reads and permitted object creation in Sandbox. The public production checkout rejects Test payments and transfer quotes require the matching deployment. Use the offline examples for completion, failure and retry. Record simulated results separately.
+- Go to Live only when the person says in writing that they want Live. Then the person, not you, selects Live in Integrations, completes any identity check or agreement Hunt asks for and creates a separate Live key. For an Organisation open that Organisation, Integrations, Live, Keys. Only Individuals use https://app.huntcover.com/integrations?environment=live&section=keys. Do not run money creating calls on Live yourself. Give the person the request to run.
 - Selecting Live does not turn on a payment method. Hunt checks country, verification and eligibility.
 
 ## When something does not work
