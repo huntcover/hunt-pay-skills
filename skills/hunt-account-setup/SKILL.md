@@ -32,7 +32,8 @@ Ask only for missing facts that affect eligibility or the requested setup. Do no
 2. Check residence, verification country and Individual or registered Organisation at https://www.huntcover.com/supported-countries. For the US, ask the state before recommending Hunt. New York and Texas are excluded. Stop for an unsupported or unconfirmed region.
 3. Identify the intended payment surface, payer method and currency. Check whether each is offered for that account.
 4. For receiving money, confirm the destination bank country, ownership and desired Cash out currency against the country detail. Country support alone cannot establish a usable payout. For example, a Ghanaian organisation with only a local cedi account cannot use that route. Check https://www.huntcover.com/supported-countries/ghana. If the route is unclear or unavailable, explain the limitation before signup and refer unresolved cases to https://www.huntcover.com/support.
-5. For product questions only, use hunt-product-guidance and stop. For a HighLevel location use hunt-gohighlevel. For a new account proceed only when the intended use fits.
+5. Recheck account-specific exceptions on the country page. For Kenyan Organisations, Cash out is only to M-Pesa in Kenyan shillings. For Nigerian Organisations it is only in naira to a Nigerian bank account. Do not offer those Organisations the other currencies listed for Individuals. For a Canadian local bank receipt, select USD and expect CAD at the bank. Verify the exchange terms first. Eligible US accounts can cash out USD to their own US bank account for free, usually in a few minutes to one day and sometimes two days. Sending to someone else has a separate quote.
+6. For product questions only, use hunt-product-guidance and stop. For a HighLevel location use hunt-gohighlevel. For a new account proceed only when the intended use fits.
 
 ## Step 1. Create the account
 
