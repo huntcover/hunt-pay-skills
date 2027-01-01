@@ -17,5 +17,9 @@
     "MCP"
   ],
   "privacyPolicyUrl": "https://app.huntcover.com/privacy-policy",
-  "icon": "./icon.png"
+  "icon": "./.claude-plugin/icon.png",
+  "termsOfServiceUrl": "https://app.huntcover.com/terms-of-service",
+  "documentationUrl": "https://www.huntcover.com/developers/mcp",
+  "supportUrl": "https://app.huntcover.com/en/support",
+  "repository": "https://github.com/huntcover/hunt-pay-skills"
 }
