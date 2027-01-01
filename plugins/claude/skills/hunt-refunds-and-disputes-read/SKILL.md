@@ -1,8 +1,8 @@
 ---
 name: hunt-refunds-and-disputes-read
-description: Reads Hunt Cover refunds and chargebacks through the REST API and reconciles a payment after refund or chargeback events. Use when the user asks about a Hunt refund, a Hunt chargeback or dispute, a payment with status refund_pending, refunded or reversed, or events named refund.* and chargeback.*. Do not use to create a refund or to answer a dispute, because the Hunt API cannot do either; do not use for other payment services.
+description: Guides a developer through reading Hunt Cover refunds and chargebacks and reconciling payment records in their own system. Use when the user asks about a Hunt refund, a Hunt chargeback or dispute, a payment with status refund_pending, refunded or reversed, or events named refund.* and chargeback.*. Do not use to create a refund or to answer a dispute, because the Hunt API cannot do either; do not use for other payment services.
 license: MIT
-compatibility: Needs network access to https://app.huntcover.com and a server side place to keep one secret. Written for the Hunt Organisation API v1.
+compatibility: The developer runs the REST requests on their own server. Written for the Hunt Organisation API v1.
 metadata:
   author: Hunt Cover
   hunt-api-version: v1
@@ -11,7 +11,9 @@ metadata:
 
 # Read refunds and chargebacks
 
-The contract is https://www.huntcover.com/developers/openapi.yaml. Use it to check API fields and documented responses.
+The assistant may use only the six approved Hunt MCP reads. Explain all other steps and draft code or requests for the developer to run. Never execute commands, send REST requests, access local credentials, change settings or update records. This applies in Sandbox and Live, even when a key is available. Reference links are for the developer.
+
+The contract is https://www.huntcover.com/developers/openapi.yaml. Point the developer there to check fields and responses.
 
 ## What the API can and cannot do
 
@@ -31,22 +33,24 @@ The contract is https://www.huntcover.com/developers/openapi.yaml. Use it to che
 
 - A refund id arrives as data.id in a refund.pending, refund.succeeded or refund.failed event, where data.type is refund.
 - A chargeback id arrives as data.id in a chargeback.opened, chargeback.updated or chargeback.resolved event, where data.type is chargeback.
-- Both records carry payment_id, which you can read with GET /v1/payments/{id}.
+- Both records carry payment_id, which the developer can read with GET /v1/payments/{id}.
 - For the events themselves load hunt-webhooks.
 
 ## Fields and statuses
 
 - Refund: refund_id, payment_id, status (pending, succeeded or failed), amount_minor, currency, environment, updated_at.
 - Chargeback: chargeback_id, payment_id, status (opened, updated or resolved), amount_minor, currency, environment, created_at, updated_at.
-- A payment status of refund_pending, refunded or reversed is part of the payment status list. Read the payment as well to see its current status.
+- A payment status of refund_pending, refunded or reversed is part of the payment status list. Use hunt_get_payment only with consent, or show the developer how to check it.
 
-## Steps to reconcile
+## Reconciliation instructions for the developer
 
-1. On a refund or chargeback event, save the event id first. Skip it if already saved.
-2. Read the refund or chargeback with the matching GET, using data.id.
-3. Read the payment with GET /v1/payments/{id}, using payment_id from step 2.
-4. Update the user's own records from those two reads only. Do not rely on event order or on the event body.
-5. Tell the user what changed and whether the data is Sandbox or Live.
+Provide these steps as guidance. The developer or their own application performs each step.
+
+1. Save the verified event ID and skip duplicates.
+2. Use data.id in the matching refund or chargeback GET.
+3. Use payment_id from that response in GET /v1/payments/{id}.
+4. Check the environment and reconcile local records from those two reads. Never infer the outcome from event order or the event body.
+5. Check the result locally. For help interpreting it, share only the status and environment, with personal data removed.
 
 ## Errors
 

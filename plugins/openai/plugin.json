@@ -21,7 +21,7 @@
       "interface": {
         "displayName": "Hunt Cover",
         "shortDescription": "Set up Hunt and read payments",
-        "longDescription": "Set up a Hunt Cover account and look at what is in it. The assistant guides a person through creating an account, identity verification and Dash, and the person does every step inside Hunt. After the person connects one Organisation in Sandbox or Live through OAuth, six read only tools show the connection, integration status, the USD balance, payment records and webhook details. It does not move money, create accounts or keys, or ask for passwords, card numbers or identity numbers. The separate webhook guide covers Sandbox REST changes in a developer’s own environment.",
+        "longDescription": "Set up a Hunt Cover account and look at what is in it. The assistant guides a person through creating an account, identity verification and Dash, and the person does every step inside Hunt. After the person connects one Organisation in Sandbox or Live through OAuth, six read only tools show the connection, integration status, the USD balance, payment records and webhook details. It does not move money, create accounts or keys, or ask for passwords, card numbers or identity numbers. Developers run all REST requests, webhook tests and local reconciliation themselves.",
         "developerName": "Hunt Financials Limited",
         "category": "Developer Tools",
         "capabilities": [

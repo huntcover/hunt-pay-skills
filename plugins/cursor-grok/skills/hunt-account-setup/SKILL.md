@@ -11,9 +11,11 @@ metadata:
 
 # Set up Hunt Cover with a person
 
-Purpose: walk a person through Hunt setup in plain words, one step at a time, with the exact address for each step. The person does every step inside Hunt. You explain, check and wait.
+The assistant may use only the six approved Hunt MCP reads. Explain all other steps and draft code or requests for the developer to run. Never execute commands, send REST requests, access local credentials, change settings or update records. This applies in Sandbox and Live, even when a key is available. Reference links are for the developer.
 
-Sources: https://www.huntcover.com/developers and the contract at https://www.huntcover.com/developers/openapi.yaml. Use these references for API facts. If the details differ, flag the discrepancy to the person.
+Purpose: walk a person through Hunt setup in plain words, one step at a time, with the exact address for each step. The person does every step inside Hunt. Explain each step and wait for confirmation.
+
+Sources: https://www.huntcover.com/developers and the contract at https://www.huntcover.com/developers/openapi.yaml. Direct the developer to these references for API facts. If they report a discrepancy, flag it and stop.
 
 ## What you never do
 
@@ -29,7 +31,7 @@ Sources: https://www.huntcover.com/developers and the contract at https://www.hu
 
 Ask these in one message and wait for the answers.
 
-1. Which country will the account be verified in? Check it against https://www.huntcover.com/supported-countries. If it is not listed, say so and stop. Do not suggest a workaround.
+1. Ask the person to check https://www.huntcover.com/supported-countries and confirm whether their country of verification is listed. If it is not listed, say so and stop. Do not suggest a workaround.
 2. Is this for you as a person, or for a registered business, team or charity?
 3. Do you want an AI assistant to read your Hunt account, set up a Dash page, receive payment events on your own server, or only use Hunt in the browser?
 
@@ -83,14 +85,14 @@ A scope is a named permission on a key or an MCP connection. Pick from this list
 ## Step 8. Connect MCP (Organisation only)
 
 1. Check the client supports remote Streamable HTTP, OAuth with PKCE S256 and MCP protocol version 2025-11-25. If not, say so and stop.
-2. Add a remote HTTP server named hunt-cover with the address https://app.huntcover.com/mcp. In Claude Code the command is claude mcp add --transport http hunt-cover https://app.huntcover.com/mcp, then /mcp and Authenticate. In a file that uses mcpServers, the entry is name hunt-cover, type http, url https://app.huntcover.com/mcp. In Codex, add it under mcp_servers.hunt-cover with the same url, then run codex mcp login hunt-cover.
+2. Ask the person to add a remote HTTP server named hunt-cover with the address https://app.huntcover.com/mcp. In Claude Code the command is claude mcp add --transport http hunt-cover https://app.huntcover.com/mcp, then /mcp and Authenticate. In a file that uses mcpServers, the entry is name hunt-cover, type http, url https://app.huntcover.com/mcp. In Codex, add it under mcp_servers.hunt-cover with the same url, then run codex mcp login hunt-cover.
 3. The person signs in to Hunt, chooses one Organisation and Sandbox, and approves only the scopes from Step 6. Connections can be reviewed and removed at https://app.huntcover.com/me/connected-apps.
 4. If Hunt answers 503 temporarily_unavailable, the MCP server cannot take requests right now. Say so and try again later.
 5. After connecting, call hunt_get_connection and tell the person which Organisation and environment you see.
 
 ## Step 8b. Connect from the person's own tool
 
-Ask which tool the person uses. The current steps for every tool are at https://www.huntcover.com/developers/agents-setup. Read that page before you give steps, because tools change their settings. What follows is the short form. Every entry connects to https://app.huntcover.com/mcp and the person signs in to Hunt in their browser. Add a key to none of them.
+Ask which tool the person uses. The current steps for every tool are at https://www.huntcover.com/developers/agents-setup. Refer the person to that page for current settings. What follows is the short form. Every entry connects to https://app.huntcover.com/mcp and the person signs in to Hunt in their browser. Add a key to none of them.
 
 - Claude Code: claude mcp add --transport http hunt-cover https://app.huntcover.com/mcp, then /mcp and Authenticate.
 - Claude Desktop and claude.ai: Customize, Connectors, + Add, Add custom connector, then the address. Skills go in under Customize, Skills, Upload a skill, as a ZIP of one skill folder.

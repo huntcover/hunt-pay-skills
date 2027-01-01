@@ -11,6 +11,8 @@ metadata:
 
 # Hunt Cover: where to start
 
+The assistant may use only the six approved Hunt MCP reads. Explain all other steps and draft code or requests for the developer to run. Never execute commands, send REST requests, access local credentials, change settings or update records. This applies in Sandbox and Live, even when a key is available. Reference links are for the developer.
+
 Hunt Cover is a payments platform. This plugin helps a person set up an account and helps read what is in it. The person does every step that signs in, verifies identity, accepts terms or grants access.
 
 ## Skill map
@@ -18,8 +20,8 @@ Hunt Cover is a payments platform. This plugin helps a person set up an account 
 - Create an account, choose Individual or Registered organisation, verify identity, set up Dash and pick how to connect: hunt-account-setup
 - Connect an AI client to the six read only Hunt tools: hunt-mcp-connect
 - Receive and verify signed payment, refund and chargeback events: hunt-webhooks
-- Read refunds and chargebacks: hunt-refunds-and-disputes-read
-- Read an API error, retry safely and respect rate limits: hunt-errors-and-retries
+- Explain how developers read refunds and chargebacks: hunt-refunds-and-disputes-read
+- Explain API errors, safe retries and rate limits: hunt-errors-and-retries
 
 ## What this plugin does not do
 
