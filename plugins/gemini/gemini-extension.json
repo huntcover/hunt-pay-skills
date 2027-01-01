@@ -1,0 +1,11 @@
+{
+  "name": "hunt-cover",
+  "version": "1.0.0",
+  "description": "Set up a Hunt Cover account with a person, and read balances, payment records, integration status and webhook details. It does not move money.",
+  "mcpServers": {
+    "hunt-cover": {
+      "type": "http",
+      "url": "https://app.huntcover.com/mcp"
+    }
+  }
+}
